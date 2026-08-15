@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import "./App.css";
 
@@ -15,6 +14,14 @@ import PDFToImages from "./components/PDFToImages";
 import PrintSizeCalculator from "./components/PrintSizeCalculator";
 import A4Preparation from "./components/A4Preparation";
 import PassportPhotoMaker from "./components/PassportPhotoMaker";
+
+import {
+  Ad300x250,
+  Ad728x90,
+  Ad160x300,
+  NativeBanner,
+  SocialBar,
+} from "./components/Ads";
 
 /* =========================
    TOOLS
@@ -194,13 +201,14 @@ function App() {
       if (element) {
         element.scrollIntoView({
           behavior: "smooth",
+          block: "start",
         });
       }
     }, 50);
   };
 
   /* =========================
-     ACTIVE TOOL COMPONENT
+     ACTIVE TOOL
   ========================= */
 
   const renderActiveTool = () => {
@@ -249,15 +257,13 @@ function App() {
     }
   };
 
-  /* =========================
-     APP
-  ========================= */
-
   return (
     <div className="app">
 
+<SocialBar />
+
       {/* =========================
-          MODERN NAVBAR
+          NAVBAR
       ========================= */}
 
       <header className="pixora-navbar">
@@ -315,7 +321,7 @@ function App() {
             <span>→</span>
           </button>
 
-          {/* MOBILE MENU BUTTON */}
+          {/* MOBILE MENU */}
 
           <button
             className={`mobile-menu-button ${
@@ -368,6 +374,7 @@ function App() {
       ========================= */}
 
       {activeTool ? (
+
         <main>
 
           <section className="tool-page">
@@ -385,17 +392,20 @@ function App() {
           </section>
 
         </main>
+
       ) : (
 
         /* =========================
-           MAIN PIXORA HOME
+           HOME PAGE
         ========================= */
 
         <>
 
           <main>
 
-            {/* HERO */}
+            {/* =========================
+                HERO
+            ========================= */}
 
             <section className="hero">
 
@@ -424,13 +434,20 @@ function App() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search for a tool..."
+                  aria-label="Search tools"
                 />
 
               </div>
 
             </section>
 
-            {/* CATEGORIES */}
+<div className="ad-top">
+  <Ad728x90 />
+</div>
+
+            {/* =========================
+                CATEGORIES
+            ========================= */}
 
             <section
               className="categories-section"
@@ -471,7 +488,13 @@ function App() {
 
             </section>
 
-            {/* TOOLS */}
+<div className="ad-middle">
+  <Ad300x250 />
+</div>
+
+            {/* =========================
+                TOOLS
+            ========================= */}
 
             <section
               className="tools-section"
@@ -534,134 +557,147 @@ function App() {
 
             </section>
 
-            {/* ABOUT */}
-{/* =========================
-    ABOUT PIXORA
-========================= */}
 
-<section className="about" id="about">
 
-  <div className="about-card">
 
-    {/* ICON */}
-    <div className="about-icon">
-      ✦
-    </div>
+<div className="ad-native">
+  <NativeBanner />
+</div>
 
-    {/* CONTENT */}
-    <div className="about-content">
 
-      <div className="eyebrow">
-        ABOUT PIXORA
-      </div>
+            {/* =========================
+                ABOUT PIXORA
+            ========================= */}
 
-      <h2>
-        Useful tools without the complicated stuff.
-      </h2>
+            <section
+              className="about"
+              id="about"
+            >
 
-      <p className="about-description">
-        Pixora is designed to make everyday digital tasks
-        quick and easy. No complicated software required.
-      </p>
+              <div className="about-card">
 
-    </div>
+                <div className="about-icon">
+                  ✦
+                </div>
 
-  </div>
+                <div className="about-content">
 
-</section>
+                  <div className="eyebrow">
+                    ABOUT PIXORA
+                  </div>
+
+                  <h2>
+                    Useful tools without the complicated stuff.
+                  </h2>
+
+                  <p className="about-description">
+                    Pixora is designed to make everyday digital
+                    tasks quick and easy. No complicated software
+                    required.
+                  </p>
+
+                </div>
+
+              </div>
+
+            </section>
+
+<div className="ad-side-container">
+  <Ad160x300 />
+</div>
 
           </main>
 
-         
           {/* =========================
-    FOOTER
-========================= */}
+              FOOTER
+          ========================= */}
 
-<footer className="pixora-footer">
+          <footer className="pixora-footer">
 
-  <div className="footer-top">
+            <div className="footer-top">
 
-    {/* BRAND */}
+              {/* BRAND */}
 
-    <div className="footer-brand">
+              <div className="footer-brand">
 
-      <div className="footer-logo">
-        <span>✦</span>
-        <span>Pixora</span>
-      </div>
+                <div className="footer-logo">
 
-      <p>
-        Simple online tools for images, PDFs, printing
-        and everyday documents.
-      </p>
+                  <span>✦</span>
 
-    </div>
+                  <span>
+                    Pixora
+                  </span>
 
+                </div>
 
-    {/* FOOTER NAVIGATION */}
+                <p>
+                  Simple online tools for images, PDFs,
+                  printing and everyday documents.
+                </p>
 
-    <nav className="footer-navigation">
+              </div>
 
-      <a
-        href="#tools"
-        onClick={(e) => {
-          e.preventDefault();
-          goToHomeSection("tools");
-        }}
-      >
-        Tools
-      </a>
+              {/* FOOTER NAVIGATION */}
 
-      <a
-        href="#categories"
-        onClick={(e) => {
-          e.preventDefault();
-          goToHomeSection("categories");
-        }}
-      >
-        Categories
-      </a>
+              <nav className="footer-navigation">
 
-      <a
-        href="#about"
-        onClick={(e) => {
-          e.preventDefault();
-          goToHomeSection("about");
-        }}
-      >
-        About
-      </a>
+                <a
+                  href="#tools"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    goToHomeSection("tools");
+                  }}
+                >
+                  Tools
+                </a>
 
-     
-      <a href="#">
-        Contact
-      </a>
+                <a
+                  href="#categories"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    goToHomeSection("categories");
+                  }}
+                >
+                  Categories
+                </a>
 
-    </nav>
+                <a
+                  href="#about"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    goToHomeSection("about");
+                  }}
+                >
+                  About
+                </a>
 
-  </div>
+                <a
+                  href="mailto:contact@pixora-everydaytools.com"
+                >
+                  Contact
+                </a>
 
+              </nav>
 
-  {/* DIVIDER */}
+            </div>
 
-  <div className="footer-divider"></div>
+            {/* DIVIDER */}
 
+            <div className="footer-divider"></div>
 
-  {/* BOTTOM */}
+            {/* BOTTOM */}
 
-  <div className="footer-bottom">
+            <div className="footer-bottom">
 
-    <p>
-      © 2026 Pixora. All rights reserved.
-    </p>
+              <p>
+                © 2026 Pixora. All rights reserved.
+              </p>
 
-    <div className="footer-bottom-links">
+              <div className="footer-bottom-links"></div>
 
-    </div>
+            </div>
 
-  </div>
-
-</footer>
+          </footer>
 
         </>
       )}
@@ -679,6 +715,7 @@ function ToolCard({ tool, onOpen }) {
     <button
       className="tool-card"
       onClick={() => onOpen(tool)}
+      aria-label={`Open ${tool.name}`}
     >
 
       <div className="tool-icon">

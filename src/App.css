@@ -2297,3 +2297,88 @@ button {
     min-height: 200px;
   }
 }
+/* =========================
+   ADS
+========================= */
+
+.ad-top {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 10px auto 40px;
+  overflow: hidden;
+}
+
+.ad-middle {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 40px auto;
+  overflow: hidden;
+}
+
+.ad-native {
+  width: 100%;
+  max-width: 1000px;
+  margin: 45px auto;
+  overflow: hidden;
+}
+
+.ad-side-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 40px auto;
+  overflow: hidden;
+}
+
+.ad-728 {
+  width: 728px;
+  height: 90px;
+  max-width: 100%;
+}
+
+.ad-300 {
+  width: 300px;
+  height: 250px;
+}
+
+.ad-160 {
+  width: 160px;
+  height: 300px;
+}
+
+@media (max-width: 768px) {
+  .ad-top {
+    margin: 5px auto 30px;
+  }
+
+  .ad-middle {
+    margin: 30px auto;
+  }
+
+  .ad-native {
+    margin: 30px auto;
+  }
+
+  .ad-side-container {
+    margin: 30px auto;
+  }
+
+  .ad-728 {
+    transform: scale(0.43);
+    transform-origin: center;
+    width: 728px;
+    height: 90px;
+    margin-left: calc((100% - 728px) / 2);
+    margin-right: calc((100% - 728px) / 2);
+  }
+}
+@media (max-width: 600px) {
+  .ad-top {
+    display: none;
+  }
+}
