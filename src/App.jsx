@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 import "./App.css";
 
 import ImageCompress from "./components/ImageCompress";
@@ -702,6 +703,7 @@ function App() {
         </>
       )}
 
+      <SpeedInsights />
     </div>
   );
 }
