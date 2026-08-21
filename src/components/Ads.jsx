@@ -222,19 +222,19 @@ export function NativeBanner() {
    SOCIAL BAR
 ========================= */
 
-export function SocialBar() {
-  useEffect(() => {
-    const script = document.createElement("script");
+// export function SocialBar() {
+//   useEffect(() => {
+//     const script = document.createElement("script");
 
-    script.src =
-      "https://pl30852090.effectivecpmnetwork.com/2b/83/a9/2b83a9fb162ce07223f8964006cb2ab6.js";
+//     script.src =
+//       "https://pl30852090.effectivecpmnetwork.com/2b/83/a9/2b83a9fb162ce07223f8964006cb2ab6.js";
 
-    document.body.appendChild(script);
+//     document.body.appendChild(script);
 
-    return () => {
-      script.remove();
-    };
-  }, []);
+//     return () => {
+//       script.remove();
+//     };
+//   }, []);
 
-  return null;
-}
+//   return null;
+// }
