@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 function ImageCrop() {
   const containerRef = useRef(null);
 
   const [file, setFile] = useState(null);
   const [imageSrc, setImageSrc] = useState("");
+
   const [imageSize, setImageSize] = useState({
     width: 0,
     height: 0,
@@ -17,15 +18,12 @@ function ImageCrop() {
     height: 0,
   });
 
-  const [dragging, setDragging] = useState(false);
-  const [resizing, setResizing] = useState(false);
-  const [startPoint, setStartPoint] = useState(null);
-
+  const [interaction, setInteraction] = useState(null);
   const [croppedUrl, setCroppedUrl] = useState("");
 
-  /* =========================
-     UPLOAD IMAGE
-  ========================= */
+  /* =========================================================
+     UPLOAD
+  ========================================================= */
 
   const handleUpload = (e) => {
     const selectedFile = e.target.files?.[0];
@@ -42,34 +40,44 @@ function ImageCrop() {
     const img = new Image();
 
     img.onload = () => {
+      const width = img.naturalWidth;
+      const height = img.naturalHeight;
+
       setFile(selectedFile);
       setImageSrc(url);
 
       setImageSize({
-        width: img.width,
-        height: img.height,
+        width,
+        height,
       });
 
-      const initialWidth = Math.min(img.width, 600);
-      const scale = initialWidth / img.width;
-      const initialHeight = img.height * scale;
+      /* Start with 80% crop */
+
+      const initialWidth = width * 0.8;
+      const initialHeight = height * 0.8;
 
       setCrop({
-        x: 0,
-        y: 0,
+        x: (width - initialWidth) / 2,
+        y: (height - initialHeight) / 2,
         width: initialWidth,
         height: initialHeight,
       });
 
       setCroppedUrl("");
+      setInteraction(null);
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      alert("Unable to load this image.");
     };
 
     img.src = url;
   };
 
-  /* =========================
+  /* =========================================================
      RESET
-  ========================= */
+  ========================================================= */
 
   const reset = () => {
     if (imageSrc) {
@@ -95,175 +103,258 @@ function ImageCrop() {
       width: 0,
       height: 0,
     });
+
+    setInteraction(null);
   };
 
-  /* =========================
-     START DRAG
-  ========================= */
+  /* =========================================================
+     POINTER → IMAGE COORDINATES
+  ========================================================= */
 
-  const handleMouseDown = (e) => {
-    e.preventDefault();
-
-    const rect = containerRef.current.getBoundingClientRect();
-
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-
-    if (
-      mouseX >= crop.x &&
-      mouseX <= crop.x + crop.width &&
-      mouseY >= crop.y &&
-      mouseY <= crop.y + crop.height
-    ) {
-      setDragging(true);
-
-      setStartPoint({
-        mouseX,
-        mouseY,
-        cropX: crop.x,
-        cropY: crop.y,
-      });
+  const getPointerPosition = (e) => {
+    if (!containerRef.current) {
+      return {
+        x: 0,
+        y: 0,
+      };
     }
-  };
 
-  /* =========================
-     MOVE CROP
-  ========================= */
+    const rect =
+      containerRef.current.getBoundingClientRect();
 
-  const handleMouseMove = (e) => {
-    if (!dragging || !startPoint) return;
+    if (!rect.width || !rect.height) {
+      return {
+        x: 0,
+        y: 0,
+      };
+    }
 
-    const rect = containerRef.current.getBoundingClientRect();
+    const scaleX =
+      imageSize.width / rect.width;
 
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
+    const scaleY =
+      imageSize.height / rect.height;
 
-    let newX =
-      startPoint.cropX +
-      (mouseX - startPoint.mouseX);
+    let x =
+      (e.clientX - rect.left) * scaleX;
 
-    let newY =
-      startPoint.cropY +
-      (mouseY - startPoint.mouseY);
+    let y =
+      (e.clientY - rect.top) * scaleY;
 
-    newX = Math.max(
+    /* Keep pointer inside image */
+
+    x = Math.max(
       0,
-      Math.min(
-        newX,
-        imageSize.width - crop.width
-      )
+      Math.min(x, imageSize.width)
     );
 
-    newY = Math.max(
+    y = Math.max(
       0,
-      Math.min(
-        newY,
-        imageSize.height - crop.height
-      )
+      Math.min(y, imageSize.height)
     );
 
-    setCrop((previous) => ({
-      ...previous,
-      x: newX,
-      y: newY,
-    }));
+    return {
+      x,
+      y,
+    };
   };
 
-  /* =========================
-     STOP DRAG
-  ========================= */
+  /* =========================================================
+     START DRAG
+  ========================================================= */
 
-  const handleMouseUp = () => {
-    setDragging(false);
-    setResizing(false);
-    setStartPoint(null);
-  };
+  const handlePointerDown = (e) => {
+    if (!imageSize.width || !imageSize.height) {
+      return;
+    }
 
-  /* =========================
-     RESIZE FROM CORNER
-  ========================= */
-
-  const handleResizeStart = (e) => {
     e.preventDefault();
     e.stopPropagation();
 
-    const rect = containerRef.current.getBoundingClientRect();
+    const position = getPointerPosition(e);
 
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
+    const inside =
+      position.x >= crop.x &&
+      position.x <= crop.x + crop.width &&
+      position.y >= crop.y &&
+      position.y <= crop.y + crop.height;
 
-    setResizing(true);
+    if (!inside) return;
 
-    setStartPoint({
-      mouseX,
-      mouseY,
+    setInteraction({
+      type: "drag",
+
+      startX: position.x,
+      startY: position.y,
+
+      cropX: crop.x,
+      cropY: crop.y,
+    });
+
+    e.currentTarget.setPointerCapture?.(
+      e.pointerId
+    );
+  };
+
+  /* =========================================================
+     START RESIZE
+  ========================================================= */
+
+  const handleResizeStart = (e) => {
+    if (!imageSize.width || !imageSize.height) {
+      return;
+    }
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const position = getPointerPosition(e);
+
+    setInteraction({
+      type: "resize",
+
+      startX: position.x,
+      startY: position.y,
+
+      cropX: crop.x,
+      cropY: crop.y,
+
       width: crop.width,
       height: crop.height,
     });
+
+    e.currentTarget.setPointerCapture?.(
+      e.pointerId
+    );
   };
 
-  const handleResizeMove = (e) => {
-    if (!resizing || !startPoint) return;
+  /* =========================================================
+     POINTER MOVE
+  ========================================================= */
 
-    const rect = containerRef.current.getBoundingClientRect();
+  const handlePointerMove = (e) => {
+    if (
+      !interaction ||
+      !imageSize.width ||
+      !imageSize.height
+    ) {
+      return;
+    }
 
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
+    e.preventDefault();
 
-    let newWidth =
-      startPoint.width +
-      (mouseX - startPoint.mouseX);
+    const position = getPointerPosition(e);
 
-    let newHeight =
-      startPoint.height +
-      (mouseY - startPoint.mouseY);
+    /* =====================================================
+       DRAG CROP BOX
+    ===================================================== */
 
-    newWidth = Math.max(50, newWidth);
-    newHeight = Math.max(50, newHeight);
+    if (interaction.type === "drag") {
+      let newX =
+        interaction.cropX +
+        (position.x - interaction.startX);
 
-    newWidth = Math.min(
-      newWidth,
-      imageSize.width - crop.x
-    );
+      let newY =
+        interaction.cropY +
+        (position.y - interaction.startY);
 
-    newHeight = Math.min(
-      newHeight,
-      imageSize.height - crop.y
-    );
+      newX = Math.max(
+        0,
+        Math.min(
+          newX,
+          imageSize.width - crop.width
+        )
+      );
 
-    setCrop((previous) => ({
-      ...previous,
-      width: newWidth,
-      height: newHeight,
-    }));
+      newY = Math.max(
+        0,
+        Math.min(
+          newY,
+          imageSize.height - crop.height
+        )
+      );
+
+      setCrop((previous) => ({
+        ...previous,
+        x: newX,
+        y: newY,
+      }));
+
+      return;
+    }
+
+    /* =====================================================
+       RESIZE CROP BOX
+    ===================================================== */
+
+    if (interaction.type === "resize") {
+      const minSize = Math.min(
+        80,
+        imageSize.width,
+        imageSize.height
+      );
+
+      let newWidth =
+        interaction.width +
+        (position.x - interaction.startX);
+
+      let newHeight =
+        interaction.height +
+        (position.y - interaction.startY);
+
+      /* Minimum size */
+
+      newWidth = Math.max(
+        minSize,
+        newWidth
+      );
+
+      newHeight = Math.max(
+        minSize,
+        newHeight
+      );
+
+      /* Don't go outside image */
+
+      newWidth = Math.min(
+        newWidth,
+        imageSize.width - interaction.cropX
+      );
+
+      newHeight = Math.min(
+        newHeight,
+        imageSize.height - interaction.cropY
+      );
+
+      setCrop((previous) => ({
+        ...previous,
+        width: newWidth,
+        height: newHeight,
+      }));
+    }
   };
 
-  /* =========================
-     GLOBAL MOUSE EVENTS
-  ========================= */
+  /* =========================================================
+     POINTER UP
+  ========================================================= */
 
-  useEffect(() => {
-    const move = (e) => {
-      handleMouseMove(e);
-      handleResizeMove(e);
-    };
+  const handlePointerUp = (e) => {
+    if (e?.currentTarget?.releasePointerCapture) {
+      try {
+        e.currentTarget.releasePointerCapture(
+          e.pointerId
+        );
+      } catch {
+        /* Pointer may already be released */
+      }
+    }
 
-    const up = () => {
-      handleMouseUp();
-    };
+    setInteraction(null);
+  };
 
-    window.addEventListener("mousemove", move);
-    window.addEventListener("mouseup", up);
-
-    return () => {
-      window.removeEventListener("mousemove", move);
-      window.removeEventListener("mouseup", up);
-    };
-  });
-
-  /* =========================
+  /* =========================================================
      CROP IMAGE
-  ========================= */
+  ========================================================= */
 
   const cropImage = () => {
     if (!imageSrc) {
@@ -271,46 +362,54 @@ function ImageCrop() {
       return;
     }
 
+    if (
+      crop.width <= 0 ||
+      crop.height <= 0
+    ) {
+      alert("Please select a valid crop area.");
+      return;
+    }
+
     const img = new Image();
 
     img.onload = () => {
-      const displayWidth = imageSize.width;
-      const displayHeight = imageSize.height;
+      const canvas =
+        document.createElement("canvas");
 
-      const scaleX = img.width / displayWidth;
-      const scaleY = img.height / displayHeight;
+      const outputWidth =
+        Math.round(crop.width);
 
-      const canvas = document.createElement("canvas");
+      const outputHeight =
+        Math.round(crop.height);
 
-      canvas.width = Math.round(
-        crop.width * scaleX
-      );
+      canvas.width = outputWidth;
+      canvas.height = outputHeight;
 
-      canvas.height = Math.round(
-        crop.height * scaleY
-      );
-
-      const ctx = canvas.getContext("2d");
+      const ctx =
+        canvas.getContext("2d");
 
       if (!ctx) {
-        alert("Your browser does not support canvas.");
+        alert(
+          "Your browser does not support canvas."
+        );
+
         return;
       }
 
       ctx.drawImage(
         img,
 
-        crop.x * scaleX,
-        crop.y * scaleY,
+        Math.round(crop.x),
+        Math.round(crop.y),
 
-        crop.width * scaleX,
-        crop.height * scaleY,
+        outputWidth,
+        outputHeight,
 
         0,
         0,
 
-        canvas.width,
-        canvas.height
+        outputWidth,
+        outputHeight
       );
 
       canvas.toBlob(
@@ -321,10 +420,13 @@ function ImageCrop() {
           }
 
           if (croppedUrl) {
-            URL.revokeObjectURL(croppedUrl);
+            URL.revokeObjectURL(
+              croppedUrl
+            );
           }
 
-          const url = URL.createObjectURL(blob);
+          const url =
+            URL.createObjectURL(blob);
 
           setCroppedUrl(url);
         },
@@ -333,12 +435,16 @@ function ImageCrop() {
       );
     };
 
+    img.onerror = () => {
+      alert("Unable to process this image.");
+    };
+
     img.src = imageSrc;
   };
 
-  /* =========================
+  /* =========================================================
      DOWNLOAD
-  ========================= */
+  ========================================================= */
 
   const downloadImage = () => {
     if (!croppedUrl) {
@@ -346,11 +452,13 @@ function ImageCrop() {
       return;
     }
 
-    const link = document.createElement("a");
+    const link =
+      document.createElement("a");
 
     link.href = croppedUrl;
 
-    link.download = `pixora-cropped-${Date.now()}.jpg`;
+    link.download =
+      `pixora-cropped-${Date.now()}.jpg`;
 
     document.body.appendChild(link);
 
@@ -359,14 +467,28 @@ function ImageCrop() {
     document.body.removeChild(link);
   };
 
-  return (
-    <div className="resize-tool">
+  /* =========================================================
+     RENDER
+  ========================================================= */
 
-      <h1>Image Crop</h1>
+  return (
+    <div className="resize-tool image-crop-tool">
+
+      {/* =====================================================
+          HEADER
+      ===================================================== */}
+
+      <h1>
+        Image Crop
+      </h1>
 
       <p className="tool-subtitle">
         Select an area of your image and crop it instantly.
       </p>
+
+      {/* =====================================================
+          UPLOAD
+      ===================================================== */}
 
       {!file && (
         <label className="upload-box">
@@ -393,17 +515,28 @@ function ImageCrop() {
         </label>
       )}
 
+      {/* =====================================================
+          EDITOR
+      ===================================================== */}
+
       {file && (
         <>
+
           <div
             className="crop-editor"
             ref={containerRef}
+
             style={{
-              width: imageSize.width,
-              height: imageSize.height,
+              aspectRatio:
+                `${imageSize.width} / ${imageSize.height}`,
             }}
-            onMouseDown={handleMouseDown}
+
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
           >
+
+            {/* IMAGE */}
 
             <img
               src={imageSrc}
@@ -411,57 +544,112 @@ function ImageCrop() {
               draggable="false"
             />
 
+            {/* =================================================
+                CROP BOX
+            ================================================= */}
+
             <div
               className="crop-overlay"
+
               style={{
-                left: crop.x,
-                top: crop.y,
-                width: crop.width,
-                height: crop.height,
+                left:
+                  `${(crop.x / imageSize.width) * 100}%`,
+
+                top:
+                  `${(crop.y / imageSize.height) * 100}%`,
+
+                width:
+                  `${(crop.width / imageSize.width) * 100}%`,
+
+                height:
+                  `${(crop.height / imageSize.height) * 100}%`,
               }}
+
+              onPointerDown={handlePointerDown}
             >
 
+              {/* =================================================
+                  GRID
+              ================================================= */}
+
               <div className="crop-grid">
+
                 <span />
                 <span />
                 <span />
                 <span />
+
               </div>
 
+              {/* =================================================
+                  CORNER HANDLES
+              ================================================= */}
+
               <div
-                className="crop-handle"
-                onMouseDown={handleResizeStart}
+                className="crop-corner top-left"
+              />
+
+              <div
+                className="crop-corner top-right"
+              />
+
+              <div
+                className="crop-corner bottom-left"
+              />
+
+              <div
+                className="crop-corner bottom-right"
+
+                onPointerDown={
+                  handleResizeStart
+                }
               />
 
             </div>
 
           </div>
 
+          {/* =====================================================
+              INFO
+          ===================================================== */}
+
           <div className="crop-info">
 
             <div>
+
               <strong>
                 Crop Area
               </strong>
 
               <span>
-                {Math.round(crop.width)} ×{" "}
-                {Math.round(crop.height)} px
+                {Math.round(crop.width)}
+                {" × "}
+                {Math.round(crop.height)}
+                {" px"}
               </span>
+
             </div>
 
             <div>
+
               <strong>
                 Original
               </strong>
 
               <span>
-                {imageSize.width} ×{" "}
-                {imageSize.height} px
+                {imageSize.width}
+                {" × "}
+                {imageSize.height}
+                {" px"}
               </span>
+
             </div>
 
           </div>
+
+          {/* =====================================================
+              BUTTONS
+          ===================================================== */}
 
           <div className="button-row">
 
@@ -488,6 +676,10 @@ function ImageCrop() {
             </button>
 
           </div>
+
+          {/* =====================================================
+              RESULT
+          ===================================================== */}
 
           {croppedUrl && (
             <div className="result-box">

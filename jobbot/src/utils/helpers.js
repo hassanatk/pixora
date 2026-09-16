@@ -1,0 +1,13 @@
+// Shared utility helpers — expanded in later phases
+
+export function formatDate(date) {
+  return new Date(date).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+export function cn(...classes) {
+  return classes.filter(Boolean).join(" ");
+}

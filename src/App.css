@@ -1573,73 +1573,115 @@ button {
 /* =========================================================
    CROP EDITOR
 ========================================================= */
+/* =========================================================
+   IMAGE CROP EDITOR
+========================================================= */
+/* =========================================================
+   IMAGE CROP TOOL
+   ONLY FOR CROP PAGE
+========================================================= */
+
+.image-crop-tool {
+  width: 100%;
+}
 
 .crop-editor {
   position: relative;
 
-  max-width: 100%;
+  width: 100%;
+  max-width: 900px;
 
-  margin: 25px auto;
+  margin: 28px auto;
 
   overflow: hidden;
 
-  border-radius: 16px;
-
   background: #111827;
 
+  border-radius: 14px;
+
   user-select: none;
-  cursor: crosshair;
+
+  touch-action: none;
+
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .crop-editor > img {
   display: block;
 
   width: 100%;
-  height: 100%;
+  height: auto;
+
+  max-width: 100%;
 
   object-fit: contain;
 
   user-select: none;
-  pointer-events: none;
-}
-
-.crop-editor::after {
-  content: "";
-
-  position: absolute;
-  inset: 0;
-
-  background: rgba(0, 0, 0, 0.48);
 
   pointer-events: none;
+
+  -webkit-user-drag: none;
 }
+
+
+/* =========================================================
+   CROP BOX
+========================================================= */
 
 .crop-overlay {
   position: absolute;
-  z-index: 2;
 
-  border: 2px solid white;
+  z-index: 5;
 
-  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.48);
+  box-sizing: border-box;
+
+  border: 2px solid #ffffff;
+
+  background: transparent;
 
   cursor: move;
+
+  touch-action: none;
+
+  box-shadow:
+    0 0 0 9999px rgba(0, 0, 0, 0.55);
+
+  transition:
+    border-color 0.15s ease;
 }
+
+.crop-overlay:active {
+  border-color: #ffffff;
+}
+
+
+/* =========================================================
+   3 x 3 GRID
+========================================================= */
 
 .crop-grid {
   position: absolute;
+
   inset: 0;
 
   display: grid;
 
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
+  grid-template-columns:
+    repeat(3, 1fr);
+
+  grid-template-rows:
+    repeat(3, 1fr);
 
   pointer-events: none;
 }
 
 .crop-grid span {
-  border-right: 1px solid rgba(255, 255, 255, 0.45);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+  border-right:
+    1px solid rgba(255, 255, 255, 0.42);
+
+  border-bottom:
+    1px solid rgba(255, 255, 255, 0.42);
 }
 
 .crop-grid span:nth-child(3n) {
@@ -1650,51 +1692,315 @@ button {
   border-bottom: none;
 }
 
-.crop-handle {
+
+/* =========================================================
+   CORNER HANDLES
+========================================================= */
+
+.crop-corner {
   position: absolute;
 
-  right: -7px;
-  bottom: -7px;
+  width: 18px;
+  height: 18px;
 
-  width: 16px;
-  height: 16px;
+  background: #ffffff;
 
-  background: white;
+  border:
+    2px solid var(--accent);
 
-  border: 2px solid var(--accent);
   border-radius: 50%;
+
+  z-index: 10;
+
+  touch-action: none;
+}
+
+
+/* TOP LEFT */
+
+.crop-corner.top-left {
+  left: -9px;
+  top: -9px;
 
   cursor: nwse-resize;
 }
 
+
+/* TOP RIGHT */
+
+.crop-corner.top-right {
+  right: -9px;
+  top: -9px;
+
+  cursor: nesw-resize;
+}
+
+
+/* BOTTOM LEFT */
+
+.crop-corner.bottom-left {
+  left: -9px;
+  bottom: -9px;
+
+  cursor: nesw-resize;
+}
+
+
+/* BOTTOM RIGHT */
+
+.crop-corner.bottom-right {
+  right: -9px;
+  bottom: -9px;
+
+  cursor: nwse-resize;
+}
+
+
+/* =========================================================
+   CROP INFO
+========================================================= */
+
 .crop-info {
   display: flex;
+
   justify-content: space-between;
+
+  align-items: center;
+
   gap: 15px;
 
   margin: 20px 0;
+
   padding: 16px 18px;
 
   background: var(--bg);
 
-  border: 1px solid var(--border);
+  border:
+    1px solid var(--border);
+
   border-radius: 14px;
+}
+
+.crop-info > div {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 5px;
+
+  min-width: 0;
 }
 
 .crop-info strong {
   color: var(--text);
+
   font-size: 13px;
+
+  font-weight: 700;
 }
 
 .crop-info span {
   color: var(--muted);
+
   font-size: 14px;
 }
+
+
+/* =========================================================
+   CROP RESULT
+========================================================= */
 
 .cropped-result {
   display: block;
 
   width: 100%;
+
+  max-width: 600px;
+
+  max-height: 450px;
+
+  margin: 20px auto;
+
+  object-fit: contain;
+
+  border:
+    1px solid var(--border);
+
+  border-radius: 12px;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 600px) {
+
+  .image-crop-tool {
+    width: 100%;
+  }
+
+  .crop-editor {
+    width: 100%;
+
+    margin: 20px auto;
+
+    border-radius: 10px;
+  }
+
+  .crop-overlay {
+    border-width: 2px;
+  }
+
+  .crop-corner {
+    width: 20px;
+    height: 20px;
+  }
+
+  .crop-corner.top-left {
+    left: -10px;
+    top: -10px;
+  }
+
+  .crop-corner.top-right {
+    right: -10px;
+    top: -10px;
+  }
+
+  .crop-corner.bottom-left {
+    left: -10px;
+    bottom: -10px;
+  }
+
+  .crop-corner.bottom-right {
+    right: -10px;
+    bottom: -10px;
+  }
+
+  .crop-info {
+    flex-direction: column;
+
+    align-items: stretch;
+
+    gap: 12px;
+
+    margin: 15px 0;
+
+    padding: 14px;
+  }
+
+  .crop-info > div {
+    flex-direction: row;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 10px;
+  }
+
+  .crop-info span {
+    text-align: right;
+  }
+
+  .button-row {
+    width: 100%;
+
+    display: grid;
+
+    grid-template-columns: 1fr;
+
+    gap: 10px;
+  }
+
+  .button-row button {
+    width: 100%;
+
+    min-height: 48px;
+  }
+
+}
+
+
+/* =========================================================
+   VERY SMALL MOBILE
+========================================================= */
+
+@media (max-width: 380px) {
+
+  .crop-editor {
+    margin-top: 16px;
+    margin-bottom: 16px;
+  }
+
+  .crop-info {
+    font-size: 12px;
+  }
+
+  .crop-info strong {
+    font-size: 12px;
+  }
+
+  .crop-info span {
+    font-size: 12px;
+  }
+
+}
+/* =========================================================
+   CROP INFO
+========================================================= */
+
+.crop-info {
+  display: flex;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  width: 100%;
+
+  box-sizing: border-box;
+
+  margin: 20px 0;
+
+  padding: 16px 18px;
+
+  background: var(--bg);
+
+  border: 1px solid var(--border);
+
+  border-radius: 14px;
+}
+
+.crop-info > div {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 5px;
+}
+
+.crop-info strong {
+  color: var(--text);
+
+  font-size: 13px;
+}
+
+.crop-info span {
+  color: var(--muted);
+
+  font-size: 14px;
+}
+
+/* =========================================================
+   CROPPED RESULT
+========================================================= */
+
+.cropped-result {
+  display: block;
+
+  width: 100%;
+
   max-width: 600px;
   max-height: 450px;
 
@@ -1703,10 +2009,86 @@ button {
   object-fit: contain;
 
   border: 1px solid var(--border);
+
   border-radius: 12px;
 }
 
+/* =========================================================
+   MOBILE CROP
+========================================================= */
 
+@media (max-width: 600px) {
+
+  .crop-editor {
+    width: 100%;
+
+    max-width: 100%;
+
+    margin: 20px auto;
+
+    border-radius: 12px;
+  }
+
+  .crop-overlay {
+    border-width: 2px;
+  }
+
+  .crop-handle {
+    width: 24px;
+    height: 24px;
+
+    right: -12px;
+    bottom: -12px;
+
+    border-width: 3px;
+  }
+
+  .crop-info {
+    flex-direction: column;
+
+    gap: 12px;
+
+    padding: 14px;
+  }
+
+  .crop-info > div {
+    flex-direction: row;
+
+    justify-content: space-between;
+
+    align-items: center;
+  }
+
+  .crop-info strong {
+    font-size: 12px;
+  }
+
+  .crop-info span {
+    font-size: 13px;
+  }
+}
+
+/* =========================================================
+   SMALL PHONES
+========================================================= */
+
+@media (max-width: 400px) {
+
+  .crop-editor {
+    margin-top: 15px;
+    margin-bottom: 15px;
+
+    border-radius: 10px;
+  }
+
+  .crop-handle {
+    width: 26px;
+    height: 26px;
+
+    right: -13px;
+    bottom: -13px;
+  }
+}
 /* =========================================================
    RESIZE PREVIEW
 ========================================================= */
@@ -2886,3 +3268,1155 @@ button {
   }
 }
 
+
+
+
+/* =====================================================
+   PIXORA IMAGE CROP
+   RESPONSIVE + MOBILE TOUCH
+===================================================== */
+
+.image-crop-tool {
+  width: min(100%, 1100px);
+  margin: 0 auto;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   CROP EDITOR
+===================================================== */
+
+.image-crop-tool .crop-editor {
+  position: relative;
+
+  width: min(100%, 900px);
+  max-width: 100%;
+
+  margin: 30px auto 0;
+
+  overflow: hidden;
+
+  background: #080b14;
+
+  border-radius: 18px;
+
+  border: 1px solid rgba(255, 255, 255, 0.1);
+
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.25);
+
+  touch-action: none;
+
+  user-select: none;
+
+  -webkit-user-select: none;
+
+  box-sizing: border-box;
+}
+
+/* IMAGE */
+
+.image-crop-tool .crop-editor > img {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  max-width: 100%;
+
+  object-fit: contain;
+
+  pointer-events: none;
+
+  user-select: none;
+
+  -webkit-user-drag: none;
+}
+
+/* =====================================================
+   CROP OVERLAY
+===================================================== */
+
+.image-crop-tool .crop-overlay {
+  position: absolute;
+
+  box-sizing: border-box;
+
+  border: 2px solid #ffffff;
+
+  background: transparent;
+
+  cursor: move;
+
+  touch-action: none;
+
+  z-index: 10;
+
+  box-shadow:
+    0 0 0 9999px rgba(0, 0, 0, 0.52);
+
+  transition: none;
+}
+
+/* =====================================================
+   GRID
+===================================================== */
+
+.image-crop-tool .crop-grid {
+  position: absolute;
+
+  inset: 0;
+
+  pointer-events: none;
+}
+
+.image-crop-tool .crop-grid::before,
+.image-crop-tool .crop-grid::after {
+  content: "";
+
+  position: absolute;
+
+  pointer-events: none;
+
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* Vertical line */
+
+.image-crop-tool .crop-grid::before {
+  width: 1px;
+
+  height: 100%;
+
+  left: 50%;
+
+  top: 0;
+
+  transform: translateX(-50%);
+}
+
+/* Horizontal line */
+
+.image-crop-tool .crop-grid::after {
+  width: 100%;
+
+  height: 1px;
+
+  left: 0;
+
+  top: 50%;
+
+  transform: translateY(-50%);
+}
+
+/* =====================================================
+   EXTRA GRID LINES
+===================================================== */
+
+.image-crop-tool .crop-grid span {
+  position: absolute;
+
+  display: block;
+
+  background: rgba(255, 255, 255, 0.35);
+
+  pointer-events: none;
+}
+
+.image-crop-tool .crop-grid span:nth-child(1) {
+  width: 1px;
+  height: 100%;
+  left: 33.333%;
+  top: 0;
+}
+
+.image-crop-tool .crop-grid span:nth-child(2) {
+  width: 1px;
+  height: 100%;
+  left: 66.666%;
+  top: 0;
+}
+
+.image-crop-tool .crop-grid span:nth-child(3) {
+  width: 100%;
+  height: 1px;
+  left: 0;
+  top: 33.333%;
+}
+
+.image-crop-tool .crop-grid span:nth-child(4) {
+  width: 100%;
+  height: 1px;
+  left: 0;
+  top: 66.666%;
+}
+
+/* =====================================================
+   CORNER HANDLES
+===================================================== */
+
+.image-crop-tool .crop-corner {
+  position: absolute;
+
+  width: 18px;
+  height: 18px;
+
+  background: #ffffff;
+
+  border: 3px solid #2166ff;
+
+  border-radius: 50%;
+
+  box-sizing: border-box;
+
+  z-index: 20;
+
+  touch-action: none;
+}
+
+/* TOP LEFT */
+
+.image-crop-tool .crop-corner.top-left {
+  left: -9px;
+  top: -9px;
+}
+
+/* TOP RIGHT */
+
+.image-crop-tool .crop-corner.top-right {
+  right: -9px;
+  top: -9px;
+}
+
+/* BOTTOM LEFT */
+
+.image-crop-tool .crop-corner.bottom-left {
+  left: -9px;
+  bottom: -9px;
+}
+
+/* BOTTOM RIGHT */
+
+.image-crop-tool .crop-corner.bottom-right {
+  right: -9px;
+  bottom: -9px;
+
+  cursor: nwse-resize;
+}
+
+/* =====================================================
+   INFO
+===================================================== */
+
+.image-crop-tool .crop-info {
+  width: min(100%, 900px);
+
+  margin: 18px auto 0;
+
+  display: grid;
+
+  grid-template-columns: repeat(2, 1fr);
+
+  gap: 14px;
+}
+
+.image-crop-tool .crop-info > div {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 5px;
+
+  padding: 15px 18px;
+
+  border-radius: 14px;
+
+  background: rgba(255, 255, 255, 0.04);
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  box-sizing: border-box;
+}
+
+.image-crop-tool .crop-info strong {
+  font-size: 13px;
+
+  opacity: 0.7;
+}
+
+.image-crop-tool .crop-info span {
+  font-size: 17px;
+
+  font-weight: 600;
+}
+
+/* =====================================================
+   BUTTONS
+===================================================== */
+
+.image-crop-tool .button-row {
+  width: min(100%, 900px);
+
+  margin: 18px auto 0;
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.5fr)
+    minmax(0, 1fr)
+    minmax(0, 0.8fr);
+
+  gap: 12px;
+}
+
+.image-crop-tool .button-row button {
+  min-height: 52px;
+
+  border-radius: 12px;
+
+  font-size: 15px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   RESULT
+===================================================== */
+
+.image-crop-tool .result-box {
+  width: min(100%, 900px);
+
+  margin: 30px auto 0;
+
+  padding: 25px;
+
+  border-radius: 18px;
+
+  box-sizing: border-box;
+
+  text-align: center;
+
+  background: rgba(255, 255, 255, 0.04);
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.image-crop-tool .cropped-result {
+  display: block;
+
+  width: auto;
+
+  max-width: 100%;
+
+  max-height: 600px;
+
+  margin: 20px auto;
+
+  border-radius: 12px;
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 768px) {
+
+  .image-crop-tool {
+    width: 100%;
+
+    padding: 15px 12px;
+  }
+
+  .image-crop-tool h1 {
+    font-size: 30px;
+
+    line-height: 1.15;
+  }
+
+  .image-crop-tool .tool-subtitle {
+    font-size: 14px;
+
+    line-height: 1.5;
+  }
+
+  /* CROP EDITOR */
+
+  .image-crop-tool .crop-editor {
+    width: 100%;
+
+    margin-top: 22px;
+
+    border-radius: 14px;
+
+    overflow: hidden;
+
+    /*
+      VERY IMPORTANT:
+      Never allow horizontal scrolling.
+    */
+
+    max-width: 100%;
+
+    touch-action: none;
+  }
+
+  .image-crop-tool .crop-editor > img {
+    width: 100%;
+
+    height: auto;
+
+    max-width: 100%;
+  }
+
+  /* BIGGER TOUCH HANDLE */
+
+  .image-crop-tool .crop-corner {
+    width: 24px;
+
+    height: 24px;
+
+    border-width: 3px;
+  }
+
+  .image-crop-tool .crop-corner.top-left {
+    left: -12px;
+    top: -12px;
+  }
+
+  .image-crop-tool .crop-corner.top-right {
+    right: -12px;
+    top: -12px;
+  }
+
+  .image-crop-tool .crop-corner.bottom-left {
+    left: -12px;
+    bottom: -12px;
+  }
+
+  .image-crop-tool .crop-corner.bottom-right {
+    right: -12px;
+    bottom: -12px;
+  }
+
+  /* INFO */
+
+  .image-crop-tool .crop-info {
+    grid-template-columns: 1fr 1fr;
+
+    gap: 8px;
+
+    margin-top: 12px;
+  }
+
+  .image-crop-tool .crop-info > div {
+    padding: 12px;
+
+    min-width: 0;
+  }
+
+  .image-crop-tool .crop-info strong {
+    font-size: 11px;
+  }
+
+  .image-crop-tool .crop-info span {
+    font-size: 14px;
+
+    white-space: nowrap;
+  }
+
+  /* BUTTONS */
+
+  .image-crop-tool .button-row {
+    grid-template-columns: 1fr;
+
+    gap: 10px;
+
+    margin-top: 14px;
+  }
+
+  .image-crop-tool .button-row button {
+    width: 100%;
+
+    min-height: 50px;
+  }
+
+  /* RESULT */
+
+  .image-crop-tool .result-box {
+    padding: 18px;
+
+    margin-top: 22px;
+  }
+
+  .image-crop-tool .cropped-result {
+    max-height: 500px;
+  }
+}
+
+/* =====================================================
+   SMALL PHONES
+===================================================== */
+
+@media (max-width: 420px) {
+
+  .image-crop-tool {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .image-crop-tool h1 {
+    font-size: 27px;
+  }
+
+  .image-crop-tool .crop-editor {
+    border-radius: 12px;
+  }
+
+  .image-crop-tool .crop-info {
+    gap: 6px;
+  }
+
+  .image-crop-tool .crop-info > div {
+    padding: 10px;
+  }
+
+  .image-crop-tool .crop-info span {
+    font-size: 12px;
+  }
+}
+
+/* =========================================================
+   IMAGE CROP TOOL
+   RESPONSIVE DESKTOP + MOBILE
+   ONLY FOR IMAGE CROP PAGE
+========================================================= */
+
+.image-crop-tool {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+
+/* =========================================================
+   CROP EDITOR
+========================================================= */
+
+.image-crop-tool .crop-editor {
+  position: relative;
+
+  width: 100%;
+  max-width: 900px;
+
+  margin: 25px auto;
+
+  overflow: hidden;
+
+  border-radius: 16px;
+
+  background: #111827;
+
+  box-sizing: border-box;
+
+  user-select: none;
+  -webkit-user-select: none;
+
+  touch-action: none;
+
+  isolation: isolate;
+}
+
+
+/* =========================================================
+   IMAGE
+========================================================= */
+
+.image-crop-tool .crop-editor > img {
+  position: absolute;
+
+  inset: 0;
+
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: fill;
+
+  margin: 0;
+  padding: 0;
+
+  user-select: none;
+  -webkit-user-select: none;
+
+  pointer-events: none;
+
+  -webkit-user-drag: none;
+}
+
+
+/* =========================================================
+   DARK BACKGROUND
+========================================================= */
+
+.image-crop-tool .crop-editor::after {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 1;
+
+  background: rgba(0, 0, 0, 0.48);
+
+  pointer-events: none;
+}
+
+
+/* =========================================================
+   CROP BOX
+========================================================= */
+
+.image-crop-tool .crop-overlay {
+  position: absolute;
+
+  z-index: 5;
+
+  box-sizing: border-box;
+
+  border: 2px solid #ffffff;
+
+  background: transparent;
+
+  cursor: move;
+
+  touch-action: none;
+
+  user-select: none;
+  -webkit-user-select: none;
+
+  /*
+    This creates the dark area outside
+    the selected crop.
+  */
+
+  box-shadow:
+    0 0 0 9999px rgba(0, 0, 0, 0.48);
+}
+
+
+/* =========================================================
+   GRID
+========================================================= */
+
+.image-crop-tool .crop-grid {
+  position: absolute;
+
+  inset: 0;
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, 1fr);
+
+  grid-template-rows:
+    repeat(3, 1fr);
+
+  pointer-events: none;
+}
+
+
+.image-crop-tool .crop-grid span {
+  border-right:
+    1px solid rgba(255, 255, 255, 0.45);
+
+  border-bottom:
+    1px solid rgba(255, 255, 255, 0.45);
+}
+
+
+.image-crop-tool .crop-grid span:nth-child(3n) {
+  border-right: none;
+}
+
+
+.image-crop-tool .crop-grid span:nth-child(n + 7) {
+  border-bottom: none;
+}
+
+
+/* =========================================================
+   CORNER HANDLES
+========================================================= */
+
+.image-crop-tool .crop-corner {
+  position: absolute;
+
+  width: 20px;
+  height: 20px;
+
+  box-sizing: border-box;
+
+  background: #ffffff;
+
+  border:
+    2px solid var(--accent);
+
+  border-radius: 50%;
+
+  z-index: 10;
+
+  pointer-events: none;
+
+  touch-action: none;
+}
+
+
+/* TOP LEFT */
+
+.image-crop-tool .crop-corner.top-left {
+  left: -10px;
+  top: -10px;
+}
+
+
+/* TOP RIGHT */
+
+.image-crop-tool .crop-corner.top-right {
+  right: -10px;
+  top: -10px;
+}
+
+
+/* BOTTOM LEFT */
+
+.image-crop-tool .crop-corner.bottom-left {
+  left: -10px;
+  bottom: -10px;
+}
+
+
+/* BOTTOM RIGHT */
+
+.image-crop-tool .crop-corner.bottom-right {
+  right: -10px;
+  bottom: -10px;
+
+  pointer-events: auto;
+
+  cursor: nwse-resize;
+
+  touch-action: none;
+}
+
+
+/* =========================================================
+   CROP INFO
+========================================================= */
+
+.image-crop-tool .crop-info {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  margin: 20px auto;
+
+  padding: 16px 18px;
+
+  background: var(--bg);
+
+  border:
+    1px solid var(--border);
+
+  border-radius: 14px;
+}
+
+
+.image-crop-tool .crop-info > div {
+  min-width: 0;
+}
+
+
+.image-crop-tool .crop-info strong {
+  display: block;
+
+  margin-bottom: 4px;
+
+  color: var(--text);
+
+  font-size: 13px;
+}
+
+
+.image-crop-tool .crop-info span {
+  display: block;
+
+  color: var(--muted);
+
+  font-size: 14px;
+}
+
+
+/* =========================================================
+   BUTTON ROW
+========================================================= */
+
+.image-crop-tool .button-row {
+  width: 100%;
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  box-sizing: border-box;
+}
+
+
+.image-crop-tool .button-row button {
+  box-sizing: border-box;
+}
+
+
+/* =========================================================
+   RESULT IMAGE
+========================================================= */
+
+.image-crop-tool .cropped-result {
+  display: block;
+
+  width: 100%;
+
+  max-width: 600px;
+
+  max-height: 450px;
+
+  height: auto;
+
+  margin: 20px auto;
+
+  object-fit: contain;
+
+  border:
+    1px solid var(--border);
+
+  border-radius: 12px;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 600px) {
+
+  .image-crop-tool {
+    width: 100%;
+
+    max-width: 100%;
+
+    box-sizing: border-box;
+  }
+
+
+  /* -----------------------------------------
+     TITLE
+  ----------------------------------------- */
+
+  .image-crop-tool h1 {
+    font-size: 26px;
+
+    line-height: 1.2;
+
+    margin-bottom: 8px;
+  }
+
+
+  .image-crop-tool .tool-subtitle {
+    font-size: 12px;
+
+    line-height: 1.5;
+
+    margin-bottom: 18px;
+  }
+
+
+  /* -----------------------------------------
+     CROP EDITOR
+  ----------------------------------------- */
+
+  .image-crop-tool .crop-editor {
+    width: 100%;
+
+    max-width: 100%;
+
+    margin: 18px auto;
+
+    border-radius: 12px;
+
+    /*
+      Important for touch devices.
+    */
+
+    touch-action: none;
+
+    overflow: hidden;
+  }
+
+
+  /* -----------------------------------------
+     IMAGE
+  ----------------------------------------- */
+
+  .image-crop-tool .crop-editor > img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: fill;
+  }
+
+
+  /* -----------------------------------------
+     CROP BOX
+  ----------------------------------------- */
+
+  .image-crop-tool .crop-overlay {
+    border-width: 2px;
+
+    touch-action: none;
+
+    cursor: move;
+  }
+
+
+  /* -----------------------------------------
+     BIGGER MOBILE HANDLES
+  ----------------------------------------- */
+
+  .image-crop-tool .crop-corner {
+    width: 28px;
+    height: 28px;
+
+    border-width: 2px;
+  }
+
+
+  .image-crop-tool .crop-corner.top-left {
+    left: -14px;
+    top: -14px;
+  }
+
+
+  .image-crop-tool .crop-corner.top-right {
+    right: -14px;
+    top: -14px;
+  }
+
+
+  .image-crop-tool .crop-corner.bottom-left {
+    left: -14px;
+    bottom: -14px;
+  }
+
+
+  .image-crop-tool .crop-corner.bottom-right {
+    right: -14px;
+    bottom: -14px;
+
+    pointer-events: auto;
+
+    cursor: nwse-resize;
+
+    touch-action: none;
+  }
+
+
+  /* -----------------------------------------
+     CROP INFO
+  ----------------------------------------- */
+
+  .image-crop-tool .crop-info {
+    width: 100%;
+
+    flex-direction: column;
+
+    align-items: stretch;
+
+    gap: 0;
+
+    margin-top: 16px;
+    margin-bottom: 16px;
+
+    padding: 0;
+
+    overflow: hidden;
+
+    border-radius: 12px;
+  }
+
+
+  .image-crop-tool .crop-info > div {
+    width: 100%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 12px;
+
+    padding: 13px 14px;
+
+    box-sizing: border-box;
+  }
+
+
+  .image-crop-tool .crop-info > div + div {
+    border-top:
+      1px solid var(--border);
+  }
+
+
+  .image-crop-tool .crop-info strong {
+    margin: 0;
+
+    font-size: 12px;
+  }
+
+
+  .image-crop-tool .crop-info span {
+    font-size: 12px;
+
+    text-align: right;
+  }
+
+
+  /* -----------------------------------------
+     BUTTONS
+  ----------------------------------------- */
+
+  .image-crop-tool .button-row {
+    width: 100%;
+
+    display: grid;
+
+    grid-template-columns: 1fr;
+
+    gap: 10px;
+  }
+
+
+  .image-crop-tool .button-row button {
+    width: 100%;
+
+    min-height: 48px;
+
+    margin: 0;
+
+    font-size: 14px;
+  }
+
+
+  /* -----------------------------------------
+     RESULT
+  ----------------------------------------- */
+
+  .image-crop-tool .result-box {
+    width: 100%;
+
+    box-sizing: border-box;
+
+    margin-top: 20px;
+
+    padding: 15px;
+
+    border-radius: 12px;
+  }
+
+
+  .image-crop-tool .result-box h2 {
+    font-size: 18px;
+  }
+
+
+  .image-crop-tool .result-box p {
+    font-size: 13px;
+
+    line-height: 1.5;
+  }
+
+
+  .image-crop-tool .cropped-result {
+    width: 100%;
+
+    max-width: 100%;
+
+    max-height: 400px;
+
+    height: auto;
+  }
+}
+
+
+/* =========================================================
+   VERY SMALL PHONES
+========================================================= */
+
+@media (max-width: 380px) {
+
+  .image-crop-tool h1 {
+    font-size: 23px;
+  }
+
+
+  .image-crop-tool .tool-subtitle {
+    font-size: 11px;
+  }
+
+
+  .image-crop-tool .crop-editor {
+    margin-top: 14px;
+
+    margin-bottom: 14px;
+
+    border-radius: 10px;
+  }
+
+
+  .image-crop-tool .crop-info > div {
+    padding: 12px;
+  }
+
+
+  .image-crop-tool .crop-info strong {
+    font-size: 11px;
+  }
+
+
+  .image-crop-tool .crop-info span {
+    font-size: 11px;
+  }
+
+
+  .image-crop-tool .button-row button {
+    min-height: 46px;
+
+    font-size: 13px;
+  }
+}
